@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@300;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
     <link rel="stylesheet" href="style.css" type="text/css">
-    <link rel="icon" href="imgs/headshot.png">
+    <link rel="icon" href="imgs/headshot/halftone_2.png">
 
 </head>
 
@@ -28,7 +28,7 @@
 
   <div class="center borderless-section">
     <div class="w3-container w3-center w3-mobile">
-        <img class="img-profile" style="max-height:20vh; width:auto; margin: top 30px;" src="imgs/headshot_gray.png" alt="halftone image of sohyeon in 2026 smiling slightly. you can't really distinguish her face because of the half-tone effect."/>
+        <img id="profile-img" class="img-profile" style="max-height:20vh; width:auto; margin: top 30px;" src="imgs/headshot/headshot_gray.png" alt="portrait of sohyeon smiling, made of halftone dots. the image cycles through different dot styles, from fine black-and-white dots to large colored ones."/>
         <p>
         </br>
           postdoc @ princeton <a href="https://www.cs.princeton.edu/" target="_blank">COS</a> <br>
@@ -183,6 +183,57 @@ function naviChange() {
     x.className = x.className.replace(" w3-show", "");
   }
 }
+
+// rotating headshot on the home page.
+// the browser can't list a folder on a static site, so every photo in
+// imgs/headshot/ that should be in the rotation is listed here by name.
+// the first one should match the src on the <img id="profile-img"> tag, so the
+// first random pick knows which photo is already showing and skips it.
+var headshots = [
+  "headshot_gray.png",
+  "headshot.png",
+  "headshot_black.png",
+  "headshot_blob.png",
+  "halftone_1.png",
+  "halftone_2.png",
+  "halftone_3.png"
+];
+var profileImg = document.getElementById("profile-img");
+var headshotIndex = 0;
+var headshotTimer;
+
+// load every photo once up front so a swap doesn't flash blank while it downloads
+for (var i = 0; i < headshots.length; i++) {
+  new Image().src = "imgs/headshot/" + headshots[i];
+}
+
+// show a randomly chosen photo, never the one already showing
+function nextHeadshot() {
+  var newIndex = headshotIndex;
+  while (newIndex === headshotIndex) {
+    newIndex = Math.floor(Math.random() * headshots.length);
+  }
+  headshotIndex = newIndex;
+  profileImg.src = "imgs/headshot/" + headshots[headshotIndex];
+  scheduleNextHeadshot();
+}
+
+// wait a random 3-6 seconds before the next automatic swap.
+// restarting the wait after every swap (timed or hover) means a hover
+// is never immediately followed by a timed swap.
+// visitors who ask their system for reduced motion get no timer, only hover/tap.
+function scheduleNextHeadshot() {
+  clearTimeout(headshotTimer);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+  headshotTimer = setTimeout(nextHeadshot, 3000 + Math.random() * 3000);
+}
+
+// pointerenter fires when a mouse moves onto the photo and also on each
+// tap on a touchscreen, so one listener covers desktop and phones
+profileImg.addEventListener("pointerenter", nextHeadshot);
+scheduleNextHeadshot();
 </script>
 
 
